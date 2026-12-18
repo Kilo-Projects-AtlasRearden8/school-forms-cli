@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "school-forms"
+version = "0.1.0"
+description = "Local-first CLI for tracking school permission slips, field trips, and health forms per child with due-date reminders."
+readme = "README.md"
+requires-python = ">=3.8"
+dependencies = []
+license = {text = "MIT"}
+
+[project.scripts]
+school-forms = "schoolforms.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["schoolforms*"]
