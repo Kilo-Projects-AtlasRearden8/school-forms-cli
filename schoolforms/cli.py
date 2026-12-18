@@ -113,7 +113,9 @@ def main(argv=None) -> int:
         for form in upcoming:
             child = storage.find_child(form.child_id)
             cname = child.name if child else "unknown"
-            print(f"  {form.id} {form.form_type}: {form.title} (child: {cname}, due: {form.due})")
+            due = date.fromisoformat(form.due)
+            tag = "OVERDUE" if due < today else "due"
+            print(f"  {form.id} [{tag}] {form.form_type}: {form.title} (child: {cname}, due: {form.due})")
         return 0
 
     if args.command == "sign":

@@ -100,14 +100,21 @@ def test_upcoming_excludes_signed_and_far(tmp_path):
     assert upcoming[0].id == soon.id
 
 
-def test_upcoming_excludes_past(tmp_path):
+def test_upcoming_includes_overdue_and_sorts_first(tmp_path):
     path = str(tmp_path / "forms.json")
     main(["--storage", path, "add-child", "Maya"])
     storage = Storage(path)
     child = storage.child_by_name("Maya")
     today = date.today()
-    storage.add_form(child.id, "field trip", "Past", (today - timedelta(days=1)).isoformat())
-    assert storage.upcoming(7) == []
+    overdue = storage.add_form(
+        child.id, "permission slip", "Overdue slip", (today - timedelta(days=2)).isoformat()
+    )
+    soon = storage.add_form(child.id, "field trip", "Soon", (today + timedelta(days=2)).isoformat())
+    upcoming = storage.upcoming(7)
+    ids = [form.id for form in upcoming]
+    assert overdue.id in ids
+    assert soon.id in ids
+    assert ids.index(overdue.id) < ids.index(soon.id)
 
 
 def test_export_csv(tmp_path):
@@ -125,6 +132,24 @@ def test_export_csv(tmp_path):
     assert rows[1][4] == "Zoo trip"
     assert rows[1][5] == "2026-12-20"
     assert rows[1][6] == "False"
+
+
+def test_upcoming_includes_overdue(tmp_path):
+    path = str(tmp_path / "forms.json")
+    main(["--storage", path, "add-child", "Maya"])
+    storage = Storage(path)
+    child = storage.child_by_name("Maya")
+    today = date.today()
+    overdue = storage.add_form(
+        child.id, "permission slip", "Overdue slip", (today - timedelta(days=2)).isoformat()
+    )
+    soon = storage.add_form(child.id, "field trip", "Soon", (today + timedelta(days=2)).isoformat())
+    upcoming = storage.upcoming(7)
+    ids = [form.id for form in upcoming]
+    assert overdue.id in ids
+    assert soon.id in ids
+    # overdue sorts before upcoming
+    assert ids.index(overdue.id) < ids.index(soon.id)
 
 
 def test_storage_round_trip(tmp_path):

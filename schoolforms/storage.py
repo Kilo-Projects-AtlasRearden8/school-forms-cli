@@ -140,7 +140,7 @@ class Storage:
             if form.signed:
                 continue
             due = date.fromisoformat(form.due)
-            if today <= due <= limit:
+            if due <= limit:
                 result.append(form)
-        result.sort(key=lambda form: form.due)
+        result.sort(key=lambda form: (date.fromisoformat(form.due) >= today, form.due))
         return result
